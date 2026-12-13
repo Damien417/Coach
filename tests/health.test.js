@@ -24,3 +24,12 @@ test('fetchGist suit raw_url si tronqué', async () => {
   const fake = async url => url.includes('raw') ? { ok: true, text: async () => 'RAW' } : { ok: true, json: async () => ({ files: { 'a.json': { truncated: true, raw_url: 'https://raw/x' }, 'b.json': { content: 'B' } } }) };
   assert.deepEqual(await fetchGist({ gistId: 'x' }, fake), { 'a.json': 'RAW', 'b.json': 'B' });
 });
+import { toDate } from '../js/core/health.js';
+test('dates au format français de Raccourcis', () => {
+  assert.equal(toDate('14 déc. 2026 à 00:08').getTime(), new Date(2026, 11, 14, 0, 8).getTime());
+  assert.equal(toDate('lundi 14 décembre 2026 à 00:08:12').getTime(), new Date(2026, 11, 14, 0, 8, 12).getTime());
+  assert.equal(toDate('14/12/2026 00:08').getTime(), new Date(2026, 11, 14, 0, 8).getTime());
+  assert.equal(toDate('2026-12-14T00:08:00+01:00').toISOString(), '2026-12-13T23:08:00.000Z');
+  const r = parseFiles({ 'seance-x.json': JSON.stringify({ type: 'tennis\n', debut: '14 févr. 2027 à 18:00', fin: '14 févr. 2027 à 19:30', kcal: '1 234,5 kcal', fcMoy: '138 bpm' }) });
+  assert.equal(r.workouts[0].kcal, 1235); assert.equal(r.workouts[0].fcMoy, 138); assert.equal(r.workouts[0].dureeMin, 90); assert.equal(r.workouts[0].type, 'tennis');
+});

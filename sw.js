@@ -1,6 +1,6 @@
 // Service worker : l'app s'ouvre instantanément et marche hors ligne.
 // Changer VERSION à chaque mise à jour pour forcer le rafraîchissement.
-const VERSION = 'coach-v2';
+const VERSION = 'coach-v3';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'js/app.js', 'js/db.js', 'js/state.js', 'js/util.js',
   'js/core/nutrition.js', 'js/core/foods.js', 'js/core/training.js', 'js/core/program.js', 'js/core/planner.js', 'js/core/coach.js', 'js/core/health.js',

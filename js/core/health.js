@@ -4,10 +4,27 @@
 import { localDate } from '../util.js';
 
 const TYPES = { tennis: 'tennis', course: 'course', running: 'course', 'course à pied': 'course', muscu: 'muscu', renforcement: 'muscu', musculation: 'muscu', strength: 'muscu' };
-const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+// Accepte « 1 234,5 kcal », « 138 bpm »…
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const MOIS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
 
 // Les dates de Raccourcis peuvent arriver en ISO 8601 ou en « 13 déc. 2026 à 18:05 » selon le réglage : on accepte l'ISO.
-const toDate = v => { const d = new Date(v); return isNaN(d) ? null : d; };
+export function toDate(v) {
+  if (v == null || v === '') return null;
+  const d = new Date(v);
+  if (!isNaN(d)) return d;
+  const t = String(v).toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
+  // « 14 déc. 2026 à 00:08 », « lundi 14 décembre 2026 à 00:08:12 »
+  let m = t.match(/(\d{1,2})\s+([a-zéû]+)\.?\s+(\d{4})(?:\D+(\d{1,2})[:h](\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    const mo = MOIS.findIndex(x => m[2].startsWith(x.slice(0, 3)) || x.startsWith(m[2].slice(0, 3)));
+    if (mo >= 0) return new Date(+m[3], mo, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  }
+  // « 14/12/2026 00:08 »
+  m = t.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\D+(\d{1,2})[:h](\d{2})(?::(\d{2}))?)?/);
+  if (m) return new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+  return null;
+}
 
 export function normWorkout(j) {
   if (!j || typeof j !== 'object') return null;

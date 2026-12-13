@@ -26,8 +26,9 @@ export async function autoSync(force = false) {
     if (added) await saveMany('workouts', list.filter(w => workouts.some(x => x.id === w.id)));
     for (const d of days) { const old = S.days.find(x => x.id === d.date) || {}; await save('days', { ...old, id: d.date, date: d.date, ...(d.poids ? { poids: d.poids } : {}), ...(d.fcRepos ? { fcRepos: d.fcRepos } : {}) }); }
     await cleanGist(c, used).catch(() => {});
-    await setSetting('sync', { ...c, last: Date.now(), lastError: null });
-    if (force) toast(added ? `${added} séance${added > 1 ? 's' : ''} importée${added > 1 ? 's' : ''} depuis la Watch.` : 'À jour : rien de nouveau.');
+    const ignored = Object.keys(files).filter(n => !used.includes(n) && n !== 'LISEZMOI.md' && n !== 'debut');
+    await setSetting('sync', { ...c, last: Date.now(), lastError: ignored.length ? `fichier(s) illisible(s) : ${ignored.join(', ')}` : null, lastIgnored: ignored.map(n => ({ n, txt: String(files[n]).slice(0, 400) })) });
+    if (force) toast(ignored.length && !added ? 'Séance reçue mais illisible : détails dans Réglages.' : added ? `${added} séance${added > 1 ? 's' : ''} importée${added > 1 ? 's' : ''} depuis la Watch.` : 'À jour : rien de nouveau.');
     return added > 0 || days.length > 0;
   } catch (e) {
     await setSetting('sync', { ...c, lastError: e.message });
@@ -51,6 +52,7 @@ export function render(el) {
     <p class="small">Le jeton reste sur ce téléphone. Il sert à vider le Gist après import.</p>
     <div class="row"><button class="pri grow" id="savesync">Enregistrer et tester</button></div>
     <p class="small" style="margin-top:8px">${c.last ? 'Dernière synchro : ' + new Date(c.last).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'Jamais synchronisé.'}${c.lastError ? ' · Erreur : ' + esc(c.lastError) : ''}</p>
+    ${c.lastIgnored?.length ? `<p class="small">Contenu reçu (à m'envoyer) :</p><pre class="small" style="white-space:pre-wrap;word-break:break-all;background:var(--card2);padding:8px;border-radius:8px">${esc(c.lastIgnored.map(f => f.n + ' : ' + f.txt).join('\n'))}</pre>` : ''}
   </div>
   <h2>Course</h2>
   <div class="card field-row">
