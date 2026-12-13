@@ -33,35 +33,42 @@ Le message « À jour : rien de nouveau » veut dire que tout est bien relié.
 
 ## 4. Raccourci « Coach début »
 
-Il note l'heure de début de la séance.
+Il note l'heure de début de la séance dans le Gist (un fichier `debut`).
 
 Raccourcis → **+** (nouveau raccourci), nomme-le `Coach début`, puis ajoute :
 
 1. **Date actuelle**
 2. **Formater la date** → Format : **ISO 8601**, *Inclure l'heure* activé
-3. **Enregistrer le fichier** → *Demander où enregistrer* désactivé,
-   Chemin : `coach-debut.txt`, *Remplacer s'il existe* activé
+3. **Obtenir le contenu de l'URL** :
+   - URL : `https://api.github.com/gists/` + ton identifiant de Gist
+   - Méthode : **PATCH**
+   - En-têtes : `Authorization` = `Bearer ghp_…` (ton jeton) et `Accept` = `application/vnd.github+json`
+   - Corps de la requête : **JSON**, une clé `files` de type **Dictionnaire**, qui contient une clé `debut`
+     de type **Dictionnaire**, qui contient une clé `content` de type **Texte** = *Date formatée*.
 
 ## 5. Raccourci « Coach séance »
 
 Il lit la séance dans Santé et l'envoie au Gist. Nouveau raccourci `Coach séance` :
 
-1. **Recevoir** l'entrée **Texte** (c'est le sport : `tennis`, `course` ou `muscu`).
-   *Si aucune entrée* : **Continuer**.
+1. **Faire accepter un texte au raccourci** : touche **ⓘ** (en bas de l'éditeur) → active
+   **Afficher dans la feuille de partage**. Un bloc *Recevoir … de Feuille de partage* apparaît en haut :
+   touche le premier mot bleu et ne garde que **Texte**. Ce texte sera le sport (`tennis`, `course` ou `muscu`).
 2. **Attendre** `60` secondes (le temps que la Watch transfère la séance à l'iPhone).
-3. **Obtenir le fichier** `coach-debut.txt` (dossier Raccourcis), *Erreur si introuvable* désactivé.
-4. **Obtenir les dates de** *Fichier* → renomme la variable `Début`
-   (appui long sur le résultat → *Renommer*).
-5. **Rechercher des échantillons de santé** où **Type** est *Énergie active*
+3. **Obtenir le contenu de l'URL** : `https://api.github.com/gists/` + ton identifiant (méthode **GET**,
+   mêmes deux en-têtes qu'à l'étape 4).
+4. **Obtenir la valeur du dictionnaire** → *Valeur* pour la clé `files.debut.content` dans *Contenu de l'URL*.
+5. **Obtenir les dates de** *Valeur du dictionnaire* → renomme la variable `Début`
+   (touche le résultat → *Renommer*).
+6. **Rechercher des échantillons de santé** où **Type** est *Énergie active*
    et **Date de début** est *après* `Début`.
-6. **Calculer les statistiques** → **Somme** de *Échantillons de santé* → renomme `Kcal`.
-7. **Rechercher des échantillons de santé** où **Type** est *Fréquence cardiaque*
+7. **Calculer les statistiques** → **Somme** de *Échantillons de santé* → renomme `Kcal`.
+8. **Rechercher des échantillons de santé** où **Type** est *Fréquence cardiaque*
    et **Date de début** est *après* `Début`.
-8. **Calculer les statistiques** → **Moyenne** → renomme `FC`.
-9. **Rechercher des échantillons de santé** où **Type** est *Distance de marche et de course*,
-   **Date de début** *après* `Début` et **Source** est *ta Watch* (évite de compter deux fois avec l'iPhone).
-10. **Calculer les statistiques** → **Somme** → renomme `Distance`.
-11. **Dictionnaire** avec ces clés (toutes en *Texte*) :
+9. **Calculer les statistiques** → **Moyenne** → renomme `FC`.
+10. **Rechercher des échantillons de santé** où **Type** est *Distance de marche et de course*,
+    **Date de début** *après* `Début` et **Source** est *ta Watch* (évite de compter deux fois avec l'iPhone).
+11. **Calculer les statistiques** → **Somme** → renomme `Distance`.
+12. **Dictionnaire** avec ces clés (toutes en *Texte*) :
 
     | Clé | Valeur |
     | --- | --- |
@@ -72,16 +79,16 @@ Il lit la séance dans Santé et l'envoie au Gist. Nouveau raccourci `Coach séa
     | `fcMoy` | `FC` |
     | `distanceKm` | `Distance` |
 
-12. **Formater la date** → Date actuelle, format personnalisé `yyyyMMdd-HHmmss` → renomme `Horodatage`.
-13. **Obtenir le contenu de l'URL** :
+13. **Formater la date** → Date actuelle, format personnalisé `yyyyMMdd-HHmmss` → renomme `Horodatage`.
+14. **Obtenir le contenu de l'URL** :
     - URL : `https://api.github.com/gists/` + ton identifiant de Gist
     - Méthode : **PATCH**
     - En-têtes : `Authorization` = `Bearer ghp_…` (ton jeton) et `Accept` = `application/vnd.github+json`
     - Corps de la requête : **JSON**, une clé `files` de type **Dictionnaire**, qui contient
       une clé `seance-Horodatage.json` (le mot *seance-*, la variable `Horodatage`, puis *.json*)
-      de type **Dictionnaire**, qui contient une clé `content` de type **Texte** = le *Dictionnaire* de l'étape 11.
+      de type **Dictionnaire**, qui contient une clé `content` de type **Texte** = le *Dictionnaire* de l'étape 12.
 
-**Test** : lance `Coach séance` à la main, tape `tennis`. Dans Coach, touche **Synchroniser** :
+**Test** : lance d'abord `Coach début` à la main, puis `Coach séance` (tape `tennis` quand il demande un texte). Dans Coach, touche **Synchroniser** :
 une séance de tennis doit apparaître (avec peu de calories, c'est normal pour un test).
 Supprime-la ensuite dans le Gist si besoin.
 
@@ -106,7 +113,7 @@ Envoie ta dernière pesée et ta fréquence cardiaque au repos.
 2. **Rechercher des échantillons de santé** *Fréquence cardiaque au repos*, trier par date, limite 1.
 3. **Formater la date** → Date actuelle, format `yyyy-MM-dd` → `Jour`.
 4. **Dictionnaire** : `date` = `Jour`, `poids` = échantillon 1, `fcRepos` = échantillon 2.
-5. **Obtenir le contenu de l'URL** comme à l'étape 13, avec le nom de fichier `jour-Jour.json`.
+5. **Obtenir le contenu de l'URL** comme à l'étape 14 du raccourci « Coach séance », avec le nom de fichier `jour-Jour.json`.
 
 Automatisation : **Heure de la journée** → 21:00, tous les jours → `Coach jour`, Exécuter immédiatement.
 
