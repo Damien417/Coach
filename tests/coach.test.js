@@ -16,5 +16,5 @@ test('footing trop rapide', () => {
 test('bilan hebdo', () => {
   const days = Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-0${i + 1}`, totals: { kcal: i < 6 ? 2000 : 3000, prot: 150 }, target: { kcal: 2400, prot: 160 } }));
   const l = weeklyReview({ profile, days, plan: [{ fait: true }, { fait: false }], weights: [], progressions: 2 });
-  assert.match(l[0], /6\/7/); assert.match(l[2], /1 séance faite sur 2 prévues/); assert.match(l[3], /2 exercices ont/);
+  assert.match(l[0], /6\/7 jours notés/); assert.match(l[2], /1 séance faite sur 2 prévues/); assert.match(l[3], /2 exercices ont/);
 });

@@ -40,3 +40,8 @@ test('semaine pleine : un fractionné manqué remplace une muscu, jamais un tenn
   assert.equal(active(items).filter(i => i.sport === 'muscu').length, 1);
 });
 test('allures depuis 52 min au 10 km', () => { const p = paces(52); assert.equal(p.dixKm, 312); assert.equal(p.footing, 387); });
+test('rien de compté comme manqué avant le début d\'utilisation', () => {
+  const { items, notes } = planWeek(profile, MON, '2026-12-17', [], '2026-12-17');
+  assert.ok(items.every(i => i.date >= '2026-12-17'));
+  assert.equal(notes.length, 0);
+});

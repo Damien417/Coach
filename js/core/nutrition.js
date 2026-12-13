@@ -12,15 +12,17 @@ export function bmr({ sexe, poids, taille, age }) {
 }
 
 export function baseKcal(profile) {
-  const def = DEFICITS[profile.objectif] ?? DEFICITS.recompo;
+  const def = profile.deficit ?? DEFICITS[profile.objectif] ?? DEFICITS.recompo;
   return bmr(profile) * NEAT * (1 - def);
 }
 
 // Jours où l'on charge davantage en glucides.
 export const HIGH_CARB = new Set(['tennis', 'fractionne']);
 
-export function targets(profile, { activeKcal = 0, dayType = 'repos' } = {}) {
-  const kcal = Math.round(baseKcal(profile) + ACTIVE_SHARE * (Number(activeKcal) || 0));
+// weekend : si le profil a choisi un budget souple le week-end, +200 kcal samedi/dimanche et −80 en semaine.
+export function targets(profile, { activeKcal = 0, dayType = 'repos', weekend = null } = {}) {
+  const souple = profile.weekendSouple && weekend != null ? (weekend ? 200 : -80) : 0;
+  const kcal = Math.round(baseKcal(profile) + souple + ACTIVE_SHARE * (Number(activeKcal) || 0));
   const prot = Math.round(2.0 * profile.poids);
   let lip = 0.9 * profile.poids;
   let gluc = (kcal - prot * KCAL.prot - lip * KCAL.lip) / KCAL.gluc;

@@ -17,7 +17,7 @@ export function coachMessages(s) {
     out.push({ niveau: 'alerte', texte: `Budget dépassé de ${fmt(-reste)} kcal. ${enc ? 'Pas de panique : ' : ''}repas léger et protéiné ce soir, et on n'y pense plus demain.` });
   else if (s.hour >= 17 && protManque > s.target.prot * 0.3)
     out.push({ niveau: 'conseil', texte: `Il te manque ${fmt(protManque)} g de protéines et il te reste ${fmt(Math.max(0, reste))} kcal : vise un dîner type ${reste > 600 ? 'poulet, riz et légumes' : 'skyr ou fromage blanc, œufs, poisson blanc'}.` });
-  else if (s.hour >= 12 && protManque > s.target.prot * 0.6)
+  else if (s.hour >= 12 && s.mealsCount > 0 && protManque > s.target.prot * 0.6)
     out.push({ niveau: 'conseil', texte: `Protéines en retard (${fmt(s.totals.prot)} / ${fmt(s.target.prot)} g). Ajoute une source de protéines à chaque repas.` });
   else if (s.mealsCount > 0 && reste >= 0 && protManque <= 0)
     out.push({ niveau: 'bravo', texte: `Protéines atteintes, il te reste ${fmt(reste)} kcal. ${enc ? 'Belle journée !' : 'Parfait.'}` });
@@ -51,7 +51,8 @@ export function weeklyReview(w) {
   const doneCount = w.plan.filter(i => i.fait).length;
   const trend = weightTrend(w.weights);
   const lignes = [];
-  lignes.push(`Diète : ${inBudget}/7 jours dans le budget${logged.length < 7 ? ` (${logged.length} jours notés)` : ''}.`);
+  const pl = n => (n > 1 ? 's' : '');
+  lignes.push(logged.length ? `Diète : ${inBudget}/${logged.length} jour${pl(logged.length)} noté${pl(logged.length)} dans le budget${logged.length < 7 ? ` (${7 - logged.length} sans saisie)` : ''}.` : 'Diète : aucun repas noté cette semaine.');
   if (logged.length) lignes.push(`Protéines : ${fmt(protAvg)} g en moyenne pour ${fmt(protTarget)} visés${protAvg < protTarget * 0.85 ? ', à renforcer' : ''}.`);
   lignes.push(`Entraînement : ${doneCount} séance${doneCount > 1 ? 's' : ''} faite${doneCount > 1 ? 's' : ''} sur ${planned.length} prévue${planned.length > 1 ? 's' : ''}.`);
   if (w.progressions) lignes.push(`Muscu : ${w.progressions} exercice${w.progressions > 1 ? 's ont' : ' a'} progressé.`);

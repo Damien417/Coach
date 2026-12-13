@@ -56,8 +56,10 @@ export function buildTemplate(profile, monday) {
 
 // done : activités réalisées [{ date, type: 'tennis'|'course'|'muscu'|'autre', lettre? }]
 // Renvoie { items, notes } ; chaque item : { date, type, sport, fait, deplace?, retire?, imprevu? }
-export function planWeek(profile, monday, today, done = []) {
-  const items = buildTemplate(profile, monday).map(i => ({ ...i, sport: sportOf(i.type), fait: false }));
+// since : date de début d'utilisation de l'app ; ce qui était prévu avant n'est pas compté comme manqué.
+export function planWeek(profile, monday, today, done = [], since = null) {
+  const items = buildTemplate(profile, monday).map(i => ({ ...i, sport: sportOf(i.type), fait: false }))
+    .filter(i => !since || i.date >= since);
   const notes = [];
   const weekDone = done.filter(d => d.date >= monday && d.date <= addDays(monday, 6));
   const used = new Set();
@@ -79,7 +81,7 @@ export function planWeek(profile, monday, today, done = []) {
   for (const m of missed) {
     if (m.type === 'footing') { m.retire = true; notes.push('Footing manqué : pas grave, on ne le rattrape pas.'); continue; }
     const slot = freeDay(items, monday, today, dispo, m);
-    if (slot) { notes.push(`${label(m.type)} déplacé au ${dayName(slot)}.`); m.date = slot; m.deplace = true; continue; }
+    if (slot) { notes.push(`${label(m.type)} déplacé${FEM.has(m.type) ? 'e' : ''} au ${dayName(slot)}.`); m.date = slot; m.deplace = true; continue; }
     // Semaine pleine : on retire la séance future la moins prioritaire (jamais le tennis, jamais la dernière muscu).
     const victim = items.filter(i => !i.fait && !i.retire && i.date >= today && i.type !== 'tennis' && i !== m)
       .filter(i => !(i.sport === 'muscu' && items.filter(x => x.sport === 'muscu' && !x.retire).length <= 1))
@@ -102,5 +104,6 @@ function freeDay(items, monday, today, dispo, m) {
   return null;
 }
 
+const FEM = new Set(['muscu', 'longue']);
 export const label = t => ({ tennis: 'Tennis', muscu: 'Séance de muscu', footing: 'Footing', fractionne: 'Fractionné', longue: 'Sortie longue', course: 'Course', autre: 'Autre' }[t] || t);
 const dayName = d => ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][weekday(d)];
