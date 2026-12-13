@@ -36,3 +36,32 @@ export function nextSessionLetter(sessions) {
 
 // Volume (kg soulevés) d'une séance, pour le bilan.
 export const volume = s => (s.sets || []).reduce((t, x) => t + (x.ok && x.charge ? x.charge * x.reps : 0), 0);
+
+// Ordre réel des séries : dans un superset on alterne (A1 s1, A2 s1, A1 s2…), sinon série après série.
+export function setOrder(exos) {
+  const out = [];
+  for (let k = 0; k < exos.length;) {
+    const g = exos[k].superset;
+    let grp = [exos[k]];
+    if (g) { let j = k + 1; while (j < exos.length && exos[j].superset === g) grp.push(exos[j++]); }
+    const max = Math.max(...grp.map(e => e.series));
+    for (let s = 1; s <= max; s++) for (const e of grp) if (s <= e.series) out.push({ exoId: e.id, serie: s });
+    k += grp.length;
+  }
+  return out;
+}
+// Prochaine série à faire (la première non validée dans l'ordre), ou null si tout est fait.
+export function nextStep(exos, sets) {
+  return setOrder(exos).find(st => !sets.some(x => x.exoId === st.exoId && x.serie === st.serie && x.ok)) || null;
+}
+// Repos après une série : 0 si l'on enchaîne dans un superset (sauf après le dernier exercice du tour).
+export function restAfter(exos, exoId, serie) {
+  const order = setOrder(exos), i = order.findIndex(o => o.exoId === exoId && o.serie === serie);
+  const e = exos.find(x => x.id === exoId), nx = order[i + 1];
+  if (!nx) return 0;
+  const nxe = exos.find(x => x.id === nx.exoId);
+  if (e.superset && nxe.superset === e.superset && nx.serie === serie) return 0;
+  const last = e.superset ? exos.filter(x => x.superset === e.superset && x.series >= serie).at(-1) : e;
+  return last.repos || e.repos || 60;
+}
+export const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

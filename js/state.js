@@ -4,6 +4,7 @@ import { localDate, addDays, weekStart, weekday } from './util.js';
 import { targets, dayTotals } from './core/nutrition.js';
 import { planWeek } from './core/planner.js';
 import { nextSessionLetter } from './core/training.js';
+import { PROGRAM } from './core/program.js';
 
 export const DEFAULT_PROFILE = {
   sexe: null, age: null, taille: null, poids: null,
@@ -54,3 +55,6 @@ export function dayTargets(date) {
 export const dayTotalsOf = date => dayTotals(mealsOf(date));
 export const nextLetter = () => nextSessionLetter(S.sessions);
 export const yesterday = () => addDays(localDate(), -1);
+
+// Programme muscu (modifiable depuis l'écran Séance).
+export const program = () => S.settings.program || PROGRAM;

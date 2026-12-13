@@ -1,10 +1,9 @@
 // Écran « Bilan » : la semaine vue par le coach, le poids, la charge d'entraînement.
 import { S, save } from '../db.js';
 import { localDate, addDays, weekStart, esc, fmt, num, frDay } from '../util.js';
-import { profile, dayTargets, dayTotalsOf, weekPlan } from '../state.js';
+import { profile, dayTargets, dayTotalsOf, weekPlan, program } from '../state.js';
 import { weeklyReview } from '../core/coach.js';
 import { nextTarget } from '../core/training.js';
-import { PROGRAM } from '../core/program.js';
 import { toast, $ } from './common.js';
 
 let offset = 0; // 0 = cette semaine, -1 = la précédente…
@@ -40,7 +39,7 @@ export function render(el) {
   <h2>Charge d'entraînement</h2>
   <div class="card">${load.map(l => `<div class="row"><span>${{ tennis: 'Tennis', course: 'Course', muscu: 'Muscu' }[l.t]} <span class="small">${l.n} séance${l.n > 1 ? 's' : ''}</span></span><span class="small">${Math.floor(l.min / 60)} h ${String(l.min % 60).padStart(2, '0')}</span></div><div class="bar"><i style="width:${(l.min / maxMin) * 100}%"></i></div>`).join('')}</div>
   <h2>Muscu : charges actuelles</h2>
-  <div class="card">${['A', 'B'].map(L => PROGRAM[L].filter(e => e.type === 'charge' || e.type === 'lest').map(e => { const t = nextTarget(e, S.sessions); return `<div class="row list-item"><span>${esc(e.nom)}</span><span class="small">${t.charge != null ? fmt(t.charge, 1) + ' kg' : '–'} × ${t.reps}</span></div>`; }).join('')).join('')}</div>`;
+  <div class="card">${['A', 'B'].map(L => program()[L].filter(e => e.type === 'charge' || e.type === 'lest').map(e => { const t = nextTarget(e, S.sessions); return `<div class="row list-item"><span>${esc(e.nom)}</span><span class="small">${t.charge != null ? fmt(t.charge, 1) + ' kg' : '–'} × ${t.reps}</span></div>`; }).join('')).join('')}</div>`;
 
   $('#prev').onclick = () => { offset--; render(el); };
   $('#next').onclick = () => { if (offset < 0) { offset++; render(el); } };
@@ -64,7 +63,7 @@ function countProgressions(monday) {
   const end = addDays(monday, 6);
   const before = S.sessions.filter(s => s.date < monday), upto = S.sessions.filter(s => s.date <= end);
   let n = 0;
-  for (const e of [...PROGRAM.A, ...PROGRAM.B]) {
+  for (const e of [...program().A, ...program().B]) {
     const max = list => Math.max(-1, ...list.flatMap(s => s.sets.filter(x => x.exoId === e.id && x.ok && x.charge != null).map(x => x.charge)));
     const a = max(before), b = max(upto);
     if (a >= 0 && b > a) n++;

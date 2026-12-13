@@ -16,3 +16,23 @@ test('alternance A/B', () => {
   assert.equal(nextSessionLetter([{ date: '2026-12-01', lettre: 'A' }]), 'B');
   assert.equal(nextSessionLetter([{ date: '2026-12-01', lettre: 'A' }, { date: '2026-12-04', lettre: 'B' }]), 'A');
 });
+import { setOrder, nextStep, restAfter } from '../js/core/training.js';
+test('ordre des séries en superset', () => {
+  const o = setOrder(PROGRAM.A).map(x => x.exoId + x.serie);
+  assert.deepEqual(o.slice(0, 2), ['squat1', 'squat2']);
+  const i = o.indexOf('tractions1');
+  assert.deepEqual(o.slice(i, i + 4), ['tractions1', 'dips1', 'tractions2', 'dips2']);
+});
+test('fin de superset -> exercice suivant', () => {
+  const done = [];
+  for (const st of setOrder(PROGRAM.A)) { if (st.exoId === 'mollet') break; done.push({ ...st, ok: true }); }
+  assert.deepEqual(nextStep(PROGRAM.A, done), { exoId: 'mollet', serie: 1 });
+  assert.equal(restAfter(PROGRAM.A, 'dips', 3), 90);
+  assert.equal(restAfter(PROGRAM.A, 'tractions', 2), 0);
+  assert.equal(restAfter(PROGRAM.A, 'squat', 1), 120);
+});
+test('superset dont un exercice a moins de séries (B4 : 2 rotations + 3 planches)', () => {
+  const o = setOrder(PROGRAM.B).map(x => x.exoId + x.serie);
+  assert.deepEqual(o.slice(-5), ['rot-ext1', 'planche-lat1', 'rot-ext2', 'planche-lat2', 'planche-lat3']);
+  assert.equal(restAfter(PROGRAM.B, 'planche-lat', 3), 0);
+});
