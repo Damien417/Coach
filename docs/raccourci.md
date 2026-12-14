@@ -88,6 +88,9 @@ Il lit la séance dans Santé et l'envoie au Gist. Nouveau raccourci `Coach séa
       une clé `seance-Horodatage.json` (le mot *seance-*, la variable `Horodatage`, puis *.json*)
       de type **Dictionnaire**, qui contient une clé `content` de type **Texte** = le *Dictionnaire* de l'étape 12.
 
+> **Jeton** : il apparaît à 3 endroits (Coach début étape 4, Coach séance étapes 3 **et** 14), plus Coach → Réglages.
+> Si tu le régénères, remplace-le partout, sinon : « Bad credentials » ou « impossible d'analyser la réponse ».
+
 **Test** : lance d'abord `Coach début` à la main, puis `Coach séance` (tape `tennis` quand il demande un texte). Dans Coach, touche **Synchroniser** :
 une séance de tennis doit apparaître (avec peu de calories, c'est normal pour un test).
 Supprime-la ensuite dans le Gist si besoin.
