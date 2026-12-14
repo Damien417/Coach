@@ -1,5 +1,5 @@
 // Écran « Aujourd'hui » : budget, macros, coach, séance du jour.
-import { S, save } from '../db.js';
+import { S, save, remove } from '../db.js';
 import { localDate, addDays, frDay, fmt, esc, uid } from '../util.js';
 import { profile, dayTargets, dayTotalsOf, mealsOf, weekPlan, dayType, nextLetter, workoutsOf } from '../state.js';
 import { coachMessages } from '../core/coach.js';
@@ -39,11 +39,22 @@ export function render(el) {
   </div>
   <h2>Sport du jour</h2>
   ${todayPlan.length ? todayPlan.map(i => planCard(i, p, weekIndex)).join('') : '<div class="card"><span class="sub">Repos prévu. Récupération, marche, sommeil.</span></div>'}
-  ${actives.filter(a => !todayPlan.some(i => i.fait && i.sport === a.type)).map(a => `<div class="card row"><span>${esc(label(a.type))}<br><span class="small">${a.dureeMin ? a.dureeMin + ' min · ' : ''}${fmt(a.kcal)} kcal${a.fcMoy ? ' · FC moy ' + a.fcMoy : ''}</span></span><span class="tag ok">${a.source === 'watch' ? 'Watch' : 'Noté'}</span></div>`).join('')}
+  ${actives.map(a => `<div class="card row"><span class="grow">${esc(label(a.type))}<br><span class="small">${a.dureeMin ? a.dureeMin + ' min · ' : ''}${fmt(a.kcal)} kcal${a.fcMoy ? ' · FC moy ' + a.fcMoy : ''}${a.distanceKm ? ' · ' + fmt(a.distanceKm, 1) + ' km' : ''}</span></span><span class="tag ok">${a.source === 'watch' ? 'Watch' : 'Noté'}</span><button class="ghost small" data-delw="${esc(a.id)}" aria-label="Supprimer">✕</button></div>`).join('')}
   <div class="row" style="margin-top:4px"><button class="grow" id="autre">J'ai fait autre chose</button>${syncButton()}</div>
   ${tomorrowPlan.filter(i => !i.retire).length ? `<h2>Demain</h2><div class="card">${tomorrowPlan.filter(i => !i.retire).map(i => `<div>${esc(label(i.type))}${i.type === 'muscu' ? ' · séance ' + nextLetter() : ''}</div>`).join('')}</div>` : ''}
   `;
   $('#autre').onclick = () => declareOther(date);
+  el.querySelectorAll('[data-delw]').forEach(b => b.onclick = () => confirmDelete(actives.find(a => a.id === b.dataset.delw)));
+}
+
+function confirmDelete(a) {
+  if (!a) return;
+  const sh = openSheet(`
+    <h2 style="margin-top:0">Supprimer cette activité ?</h2>
+    <p class="sub">${esc(label(a.type))}${a.dureeMin ? ' · ' + a.dureeMin + ' min' : ''} · ${fmt(a.kcal)} kcal. Le plan et le budget du jour seront recalculés.</p>
+    <div class="row" style="margin-top:14px"><button class="grow" id="non">Annuler</button><button class="pri grow" id="oui">Supprimer</button></div>`);
+  sh.querySelector('#non').onclick = closeSheet;
+  sh.querySelector('#oui').onclick = async () => { await remove('workouts', a.id); closeSheet(); toast('Activité supprimée.'); coachRender(); };
 }
 
 function planCard(i, p, weekIndex) {
